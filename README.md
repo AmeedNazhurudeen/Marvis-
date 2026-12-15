@@ -35,10 +35,10 @@ and on the next visit it recognises the same reef. No GPS under water. No marker
 <p align="center"><img src="media/survey.webp" alt="The vehicle surveying a coral reef, seen from behind, from above, through its bottom camera and as the coverage map" width="100%"></p>
 <p align="center"><i>Follow camera · overhead view · bottom camera · coverage map · live position error</i></p>
 
-| Full video | What is in it |
+| Full video (click to download, then play) | What is in it |
 |---|---|
-| ▶ [**Simulation video** (marvis_simulation.mp4)](media/marvis_simulation.mp4) | two complete visits from start to surface, with the position error on screen (6× speed) |
-| ▶ [**Control screen video** (marvis_screen.mp4)](media/marvis_screen.mp4) | the same two visits exactly as the operator sees them (6× speed) |
+| ⬇ [**Simulation video** (MP4, 11 MB)](media/marvis_simulation.mp4?raw=true) | two complete visits from start to surface, with the position error on screen (6× speed) |
+| ⬇ [**Control screen video** (MP4, 11 MB)](media/marvis_screen.mp4?raw=true) | the same two visits exactly as the operator sees them (6× speed) |
 
 ### One mission in six pictures
 
@@ -396,7 +396,7 @@ sudo apt install gazebo libgazebo-dev ros-humble-{gazebo-ros-pkgs,xacro,robot-st
                  python3-opencv python3-numpy python3-pip libeigen3-dev protobuf-compiler libprotobuf-dev git
 
 git clone https://github.com/AmeedNazhurudeen/Marvis-.git marvis && cd marvis
-tools/setup.sh        # downloads ArduSub and the simulator plugins into base/third_party, then builds (about 30 min)
+tools/setup.sh        # downloads ArduSub and the simulator plugins into base/third_party, then builds (the first time takes a while)
 tools/start.sh        # with the Gazebo 3D window    (tools/start.sh gui:=false for none)
 # open http://127.0.0.1:8082
 tools/stop.sh

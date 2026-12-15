@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time setup on Ubuntu 22.04 with ROS 2 Humble. Downloads and builds into base/third_party. About 30 minutes.
+# One-time setup on Ubuntu 22.04 with ROS 2 Humble. Downloads and builds into base/third_party. The first time takes a while.
 # First the system packages (needs sudo):
 #   sudo apt install gazebo libgazebo-dev ros-humble-{gazebo-ros-pkgs,xacro,robot-state-publisher,joint-state-publisher,laser-geometry,tf2-geometry-msgs} \
 #                    python3-opencv python3-numpy python3-pip libeigen3-dev protobuf-compiler libprotobuf-dev git
