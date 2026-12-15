@@ -1,0 +1,19 @@
+{
+ "images": 1565,
+ "accuracy_pct": 88.2,
+ "balanced_accuracy_pct": 87.2,
+ "bleached_found_pct": 83.4,
+ "bleached_calls_right_pct": 85.0,
+ "confident_share_pct": 97.0,
+ "confident_accuracy_pct": 89.2,
+ "confusion_truth_then_said": {
+  "healthy": {
+   "healthy": 887,
+   "bleached": 87
+  },
+  "bleached": {
+   "healthy": 98,
+   "bleached": 493
+  }
+ }
+}

@@ -1,0 +1,18 @@
+#pg-planner{grid-template-columns:330px minmax(0,1fr) 320px;grid-template-rows:100%}
+#pg-survey,#pg-coral{grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr)}
+#pg-planner form label{grid-template-columns:1fr 110px}#pg-planner form input,#pg-planner form select{width:110px}
+canvas.area{flex:1;min-height:260px;width:100%;height:100%;background:#05101a;border-radius:8px;touch-action:none;cursor:crosshair}
+.feed{width:100%;aspect-ratio:4/3;object-fit:contain;background:#000;border-radius:6px;flex-shrink:0;color:var(--muted);font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px;color:var(--muted)}
+.k{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:-6px}.k.sand{background:#7d7056}.k.healthy{background:#22a866}.k.bleached{background:#f4f1ea}.k.plan{background:#35c2ff;height:3px}.k.veh{background:#ffb84d;border-radius:50%}
+.steps{display:flex;flex-wrap:wrap;gap:4px}.steps span{flex:1 1 auto;text-align:center;padding:6px 8px;border-radius:7px;background:var(--panel2);color:var(--muted);font-size:12px;font-weight:600}
+.steps span.now{background:#12587a;color:#fff;outline:1px solid var(--accent)}.steps span.past{background:#14633f;color:#dff5ea}
+.warnbox{border:1px solid var(--warn);border-radius:8px;padding:7px 9px;font-size:12px;margin-top:6px;color:#ffd48a}
+.rev{display:grid;grid-template-columns:80px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.rev img{width:80px;height:80px;border-radius:6px}
+.rev .row button,#cellbar button{padding:3px 9px;font-size:12px}
+@media(max-width:1100px){#pg-planner,#pg-survey,#pg-coral{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:max-content}canvas.area{height:420px;flex:none}}
+#cmp td,#cmp th{white-space:nowrap;padding:3px 4px;font-size:12px}
+#pg-planner{grid-template-columns:320px minmax(0,1fr) 350px}
+#p_slam{display:none}
+@media(max-width:1100px){#pg-planner{grid-template-columns:1fr}}
+#cmp th{letter-spacing:0;font-size:10px}#cmp td,#cmp th{padding:3px 3px;font-size:11px}

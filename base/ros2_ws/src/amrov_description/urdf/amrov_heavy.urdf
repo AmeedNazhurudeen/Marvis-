@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<!-- BlueROV2 Heavy configuration, 8 thrusters. Meshes and mass data: Honu Robotics (Apache-2.0). -->
+<robot name="amrov_heavy">
+  <material name="ink"><color rgba="0.1 0.1 0.1 1"/></material>
+  <link name="base_link">
+    <inertial><origin xyz="0.000303 0 0.122008"/><mass value="10.812"/><inertia ixx="0.180511" ixy="-5.68401e-06" ixz="-0.00104599" iyy="0.192746" iyz="2.04721e-05" izz="0.26064"/></inertial>
+    <visual><origin xyz="0 0 0"/><geometry><mesh filename="package://amrov_description/meshes/heavy/bluerov2_heavy_chassis.stl"/></geometry><material name="v0"><color rgba="0.1 0.7 0.2 1"/></material></visual>
+    <collision><origin xyz="0 0 0.1275"/><geometry><box size="0.457 0.575 0.255"/></geometry></collision>
+  </link>
+  <link name="thruster_1"><inertial><mass value="0.304947"/><inertia ixx="0.000220171" ixy="0" ixz="0" iyy="0.000234606" iyz="0" izz="0.000234606"/></inertial>
+    <visual><origin rpy="0 0 0"/><geometry><mesh filename="package://amrov_description/meshes/heavy/t200_thruster.stl"/></geometry><material name="ink"/></visual></link>
+  <joint name="thruster_1_mount" type="fixed"><parent link="base_link"/><child link="thruster_1"/><origin xyz="0.152339 -0.091004 0.128319" rpy="0 3.1416 0.7854"/></joint>
+  <link name="thruster_1_prop"><inertial><mass value="0.0390534"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <joint name="thruster_1_joint" type="continuous"><parent link="thruster_1"/><child link="thruster_1_prop"/><axis xyz="1 0 0"/></joint>
+  <link name="thruster_2"><inertial><mass value="0.304947"/><inertia ixx="0.000220171" ixy="0" ixz="0" iyy="0.000234606" iyz="0" izz="0.000234606"/></inertial>
+    <visual><origin rpy="0 0 0"/><geometry><mesh filename="package://amrov_description/meshes/heavy/t200_thruster.stl"/></geometry><material name="ink"/></visual></link>
+  <joint name="thruster_2_mount" type="fixed"><parent link="base_link"/><child link="thruster_2"/><origin xyz="0.152339 0.091004 0.128319" rpy="0 3.1416 -0.7854"/></joint>
+  <link name="thruster_2_prop"><inertial><mass value="0.0390534"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <joint name="thruster_2_joint" type="continuous"><parent link="thruster_2"/><child link="thruster_2_prop"/><axis xyz="1 0 0"/></joint>
+  <link name="thruster_3"><inertial><mass value="0.304947"/><inertia ixx="0.000220171" ixy="0" ixz="0" iyy="0.000234606" iyz="0" izz="0.000234606"/></inertial>
+    <visual><origin rpy="0 0 0"/><geometry><mesh filename="package://amrov_description/meshes/heavy/t200_thruster.stl"/></geometry><material name="ink"/></visual></link>
+  <joint name="thruster_3_mount" type="fixed"><parent link="base_link"/><child link="thruster_3"/><origin xyz="-0.148701 -0.089458 0.128319" rpy="-3.1416 0 -0.7854"/></joint>
+  <link name="thruster_3_prop"><inertial><mass value="0.0390534"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <joint name="thruster_3_joint" type="continuous"><parent link="thruster_3"/><child link="thruster_3_prop"/><axis xyz="1 0 0"/></joint>
+  <link name="thruster_4"><inertial><mass value="0.304947"/><inertia ixx="0.000220171" ixy="0" ixz="0" iyy="0.000234606" iyz="0" izz="0.000234606"/></inertial>
+    <visual><origin rpy="0 0 0"/><geometry><mesh filename="package://amrov_description/meshes/heavy/t200_thruster.stl"/></geometry><material name="ink"/></visual></link>
+  <joint name="thruster_4_mount" type="fixed"><parent link="base_link"/><child link="thruster_4"/><origin xyz="-0.148701 0.089458 0.128319" rpy="-3.1416 0 0.7854"/></joint>
+  <link name="thruster_4_prop"><inertial><mass value="0.0390534"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <joint name="thruster_4_joint" type="continuous"><parent link="thruster_4"/><child link="thruster_4_prop"/><axis xyz="1 0 0"/></joint>
+  <link name="thruster_5"><inertial><mass value="0.304947"/><inertia ixx="0.000220171" ixy="0" ixz="0" iyy="0.000234606" iyz="0" izz="0.000234606"/></inertial>
+    <visual><origin rpy="0 0 0"/><geometry><mesh filename="package://amrov_description/meshes/heavy/t200_thruster.stl"/></geometry><material name="ink"/></visual></link>
+  <joint name="thruster_5_mount" type="fixed"><parent link="base_link"/><child link="thruster_5"/><origin xyz="0.1289 -0.217765 0.1775" rpy="1.5708 -1.5708 0"/></joint>
+  <link name="thruster_5_prop"><inertial><mass value="0.0390534"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <joint name="thruster_5_joint" type="continuous"><parent link="thruster_5"/><child link="thruster_5_prop"/><axis xyz="1 0 0"/></joint>
+  <link name="thruster_6"><inertial><mass value="0.304947"/><inertia ixx="0.000220171" ixy="0" ixz="0" iyy="0.000234606" iyz="0" izz="0.000234606"/></inertial>
+    <visual><origin rpy="0 0 0"/><geometry><mesh filename="package://amrov_description/meshes/heavy/t200_thruster.stl"/></geometry><material name="ink"/></visual></link>
+  <joint name="thruster_6_mount" type="fixed"><parent link="base_link"/><child link="thruster_6"/><origin xyz="0.1289 0.217765 0.1775" rpy="-1.5708 -1.5708 0"/></joint>
+  <link name="thruster_6_prop"><inertial><mass value="0.0390534"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <joint name="thruster_6_joint" type="continuous"><parent link="thruster_6"/><child link="thruster_6_prop"/><axis xyz="1 0 0"/></joint>
+  <link name="thruster_7"><inertial><mass value="0.304947"/><inertia ixx="0.000220171" ixy="0" ixz="0" iyy="0.000234606" iyz="0" izz="0.000234606"/></inertial>
+    <visual><origin rpy="0 0 0"/><geometry><mesh filename="package://amrov_description/meshes/heavy/t200_thruster.stl"/></geometry><material name="ink"/></visual></link>
+  <joint name="thruster_7_mount" type="fixed"><parent link="base_link"/><child link="thruster_7"/><origin xyz="-0.1111 -0.217765 0.1775" rpy="1.5708 -1.5708 0"/></joint>
+  <link name="thruster_7_prop"><inertial><mass value="0.0390534"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <joint name="thruster_7_joint" type="continuous"><parent link="thruster_7"/><child link="thruster_7_prop"/><axis xyz="1 0 0"/></joint>
+  <link name="thruster_8"><inertial><mass value="0.304947"/><inertia ixx="0.000220171" ixy="0" ixz="0" iyy="0.000234606" iyz="0" izz="0.000234606"/></inertial>
+    <visual><origin rpy="0 0 0"/><geometry><mesh filename="package://amrov_description/meshes/heavy/t200_thruster.stl"/></geometry><material name="ink"/></visual></link>
+  <joint name="thruster_8_mount" type="fixed"><parent link="base_link"/><child link="thruster_8"/><origin xyz="-0.1111 0.217765 0.1775" rpy="-1.5708 -1.5708 0"/></joint>
+  <link name="thruster_8_prop"><inertial><mass value="0.0390534"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <joint name="thruster_8_joint" type="continuous"><parent link="thruster_8"/><child link="thruster_8_prop"/><axis xyz="1 0 0"/></joint>
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed"><parent link="base_link"/><child link="imu_link"/><origin xyz="-0.00326 0 0.18785"/></joint>
+  <link name="camera_link"/>
+  <joint name="camera_joint" type="fixed"><parent link="base_link"/><child link="camera_link"/><origin xyz="0.21674 0 0.23785"/></joint>
+  <link name="sonar_link"/>
+  <joint name="sonar_joint" type="fixed"><parent link="base_link"/><child link="sonar_link"/><origin xyz="0.15674 0 0.31785"/></joint>
+  <link name="cob_link"/>
+  <joint name="cob_joint" type="fixed"><parent link="base_link"/><child link="cob_link"/><origin xyz="0.00132891 0 0.138278"/></joint>
+  <link name="slot_0"/>
+  <joint name="slot_0_joint" type="fixed"><parent link="base_link"/><child link="slot_0"/><origin xyz="0.15 0.2 0.02"/></joint>
+  <link name="slot_1"/>
+  <joint name="slot_1_joint" type="fixed"><parent link="base_link"/><child link="slot_1"/><origin xyz="0.05 0.2 0.02"/></joint>
+  <link name="slot_2"/>
+  <joint name="slot_2_joint" type="fixed"><parent link="base_link"/><child link="slot_2"/><origin xyz="-0.05 0.2 0.02"/></joint>
+  <link name="slot_3"/>
+  <joint name="slot_3_joint" type="fixed"><parent link="base_link"/><child link="slot_3"/><origin xyz="-0.15 0.2 0.02"/></joint>
+  <link name="slot_4"/>
+  <joint name="slot_4_joint" type="fixed"><parent link="base_link"/><child link="slot_4"/><origin xyz="0.15 -0.2 0.02"/></joint>
+  <link name="slot_5"/>
+  <joint name="slot_5_joint" type="fixed"><parent link="base_link"/><child link="slot_5"/><origin xyz="0.05 -0.2 0.02"/></joint>
+  <link name="slot_6"/>
+  <joint name="slot_6_joint" type="fixed"><parent link="base_link"/><child link="slot_6"/><origin xyz="-0.05 -0.2 0.02"/></joint>
+  <link name="slot_7"/>
+  <joint name="slot_7_joint" type="fixed"><parent link="base_link"/><child link="slot_7"/><origin xyz="-0.15 -0.2 0.02"/></joint>
+</robot>

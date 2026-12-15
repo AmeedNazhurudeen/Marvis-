@@ -1,0 +1,11 @@
+# REAL VEHICLE. CHECK EVERY ADDRESS AND MOUNTING VALUE BEFORE USE (see docs/real-vehicle.md). Defaults assume BlueOS at 192.168.2.2.
+autopilot_link: {ros__parameters: {connection: "udpin:0.0.0.0:14551", set_origin: true, origin_lat: 8.5, origin_lon: 79.5}}   # set the dive site
+dvl_node: {ros__parameters: {host: "192.168.2.95", port: 16171, mount_yaw_deg: 0.0, feed_autopilot: true}}                    # false if the BlueOS DVL extension runs
+ping360_node: {ros__parameters: {device: "udp:192.168.2.2:9092", range_m: 10.0, step_grad: 2, clockwise: true, offset_deg: 0.0, speed_of_sound: 1500.0}}
+scan_node: {ros__parameters: {mount_forward_m: 0.15, mount_left_m: 0.0}}
+down_camera_node: {ros__parameters: {source: "", topic: "/amrov/camera/down/compressed"}}    # fill in the down camera's address
+mosaic_node: {ros__parameters: {pitch_deg: 90.0, camera_hfov_deg: 80.0, enhance: true}}
+camera_node: {ros__parameters: {source: "rtsp://192.168.2.2:8554/video_udp_stream_0"}}
+# Accessory outputs: put the output number each one is wired to (BlueOS > Vehicle Setup). 0 = not fitted. CHECK before use.
+guidance_node: {ros__parameters: {use_slam: true, lights_servo: 0, tilt_servo: 0, gripper_servo: 0}}
+amrov_gui: {ros__parameters: {host: "127.0.0.1", port: 8080}}

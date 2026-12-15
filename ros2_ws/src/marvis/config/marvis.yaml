@@ -1,0 +1,3 @@
+# Simulation settings on top of AMROV's sim.yaml
+guidance_node: {ros__parameters: {use_slam: false, speed: 0.3, lights_servo: 9, tilt_servo: 0, gripper_servo: 0, max_depth_m: 45.0}}
+mosaic_node: {ros__parameters: {pitch_deg: 90.0, camera_hfov_deg: 80.0, camera_forward_m: 0.18, camera_down_m: 0.2, dvl_down_m: 0.195, metres_per_pixel: 0.02}}

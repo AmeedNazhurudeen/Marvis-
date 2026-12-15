@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>marvis</name>
+  <version>0.1.0</version>
+  <description>MARVIS coral reef survey: mission planner, stereo capture, coral judging and screen. Uses AMROV's drivers and guidance.</description>
+  <maintainer email="noreply@example.com">Ameed Nazhurudeen</maintainer>
+  <license>Proprietary</license>
+  <exec_depend>amrov_nav</exec_depend>
+  <exec_depend>amrov_gui</exec_depend>
+  <exec_depend>amrov_uuv</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

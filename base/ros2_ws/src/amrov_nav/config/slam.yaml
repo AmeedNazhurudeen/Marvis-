@@ -1,0 +1,26 @@
+slam_toolbox:
+  ros__parameters:
+    mode: mapping
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_link
+    scan_topic: /amrov/scan
+    resolution: 0.1
+    min_pass_through: 1          # show walls from the first sweep, so there is something to click on before moving
+    max_laser_range: 15.0
+    minimum_time_interval: 0.0
+    transform_publish_period: 0.05
+    transform_timeout: 0.5
+    tf_buffer_duration: 60.0
+    map_update_interval: 2.0
+    throttle_scans: 1
+    stack_size_to_use: 40000000
+    use_scan_matching: true
+    use_scan_barycenter: true
+    minimum_travel_distance: 0.3
+    minimum_travel_heading: 0.3
+    scan_buffer_size: 10
+    scan_buffer_maximum_scan_distance: 10.0
+    do_loop_closing: true
+    loop_search_maximum_distance: 4.0
+    link_match_minimum_response_fine: 0.1

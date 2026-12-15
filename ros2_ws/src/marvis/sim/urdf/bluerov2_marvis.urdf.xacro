@@ -1,0 +1,198 @@
+<?xml version="1.0"?>
+<!-- SIMULATION model MARVIS uses now: BlueROV2 Heavy with Ping360, DVL, IMU, depth sensor, front camera, a stereo pair of
+     bottom cameras and four lamps.
+     Base model: AMROV's, from CLASS-Lab/BlueROV2Heavy-Gazebo (MIT). DVL moved to the middle: its driver does not correct for an offset. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="bluerov2">
+  <xacro:arg name="namespace" default="bluerov2"/>
+  <xacro:property name="ns" value="$(arg namespace)"/>
+  <xacro:include filename="$(find uuv_gazebo_ros_plugins)/urdf/snippets.xacro"/>
+  <xacro:include filename="$(find uuv_sensor_ros_plugins)/urdf/sensor_snippets.xacro"/>
+  <xacro:property name="meshes" value="file://$(find amrov_uuv)/meshes"/>
+  <xacro:property name="cz" value="-0.067"/>   <!-- centre of gravity below base_link -->
+
+  <link name="${ns}/base_link">
+    <inertial>
+      <origin xyz="0 0 ${cz}"/>
+      <mass value="13.5"/>
+      <inertia ixx="0.26" ixy="0" ixz="0" iyy="0.23" iyz="0" izz="0.37"/>
+    </inertial>
+    <visual><origin xyz="0 0 ${cz}"/><geometry><mesh filename="${meshes}/bluerov2_heavy.dae"/></geometry></visual>
+    <collision><origin xyz="0 0 ${cz}"/><geometry><box size="0.457 0.575 0.254"/></geometry></collision>
+  </link>
+  <gazebo reference="${ns}/base_link"><selfCollide>false</selfCollide></gazebo>
+
+  <!-- 8 x T200: command -100..100 (percent) -> thrust in N -->
+  <xacro:macro name="t200" params="id x y z yaw pitch">
+    <link name="${ns}/thruster_${id}">
+      <inertial><mass value="0.001"/><inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/></inertial>
+      <visual><origin rpy="0 ${pi/2} 0"/><geometry><mesh filename="${meshes}/prop_abs.dae"/></geometry></visual>
+      <collision><geometry><cylinder length="0.000001" radius="0.000001"/></geometry></collision>
+    </link>
+    <joint name="${ns}/thruster_${id}_joint" type="continuous">
+      <origin xyz="${x} ${y} ${z}" rpy="0 ${pitch} ${yaw}"/>
+      <axis xyz="1 0 0"/>
+      <parent link="${ns}/base_link"/>
+      <child link="${ns}/thruster_${id}"/>
+    </joint>
+    <gazebo>
+      <plugin name="${ns}_${id}_thruster_model" filename="libuuv_thruster_ros_plugin.so">
+        <linkName>${ns}/thruster_${id}</linkName>
+        <jointName>${ns}/thruster_${id}_joint</jointName>
+        <thrusterID>${id}</thrusterID>
+        <dynamics><type>FirstOrder</type><timeConstant>0.1</timeConstant></dynamics>
+        <conversion><type>LinearInterp</type><inputValues>-100 -50 0 50 100</inputValues><outputValues>-27.2 -10 0 13 34.9</outputValues></conversion>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+  <xacro:t200 id="0" x="0.1355"  y="-0.1"   z="${cz}" yaw="${pi/4}"    pitch="0"/>
+  <xacro:t200 id="1" x="0.1355"  y="0.1"    z="${cz}" yaw="${-pi/4}"   pitch="0"/>
+  <xacro:t200 id="2" x="-0.1475" y="-0.1"   z="${cz}" yaw="${3*pi/4}"  pitch="0"/>
+  <xacro:t200 id="3" x="-0.1475" y="0.1"    z="${cz}" yaw="${-3*pi/4}" pitch="0"/>
+  <xacro:t200 id="4" x="0.12"    y="-0.218" z="0"     yaw="0" pitch="${-pi/2}"/>
+  <xacro:t200 id="5" x="0.12"    y="0.218"  z="0"     yaw="0" pitch="${-pi/2}"/>
+  <xacro:t200 id="6" x="-0.12"   y="-0.218" z="0"     yaw="0" pitch="${-pi/2}"/>
+  <xacro:t200 id="7" x="-0.12"   y="0.218"  z="0"     yaw="0" pitch="${-pi/2}"/>
+
+  <!-- Ping360 scanning sonar on top. Geometric ray model: one 360 degree LaserScan with 400 beams (the Ping360 has 400 gradians);
+       it has no acoustic noise, beam width or sweep delay. -->
+  <link name="${ns}/ping360_link">
+    <inertial><mass value="0.001"/><inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/></inertial>
+    <visual><geometry><cylinder radius="0.037" length="0.082"/></geometry></visual>
+  </link>
+  <joint name="${ns}/ping360_joint" type="revolute">   <!-- zero limits: stops Gazebo merging the link away -->
+    <origin xyz="0.154 0 0.103"/>
+    <parent link="${ns}/base_link"/><child link="${ns}/ping360_link"/>
+    <axis xyz="1 0 0"/><limit lower="0" upper="0" effort="0" velocity="0"/>
+  </joint>
+  <gazebo reference="${ns}/ping360_link">
+    <material>Gazebo/Yellow</material>
+    <sensor type="ray" name="ping360">
+      <pose>0 0 0.045 0 0 0</pose>
+      <update_rate>5</update_rate>
+      <always_on>1</always_on>
+      <visualize>false</visualize>   <!-- true draws all 400 rays and hides the scene -->
+      <ray>
+        <scan><horizontal><samples>400</samples><resolution>1</resolution><min_angle>-3.14159265</min_angle><max_angle>3.12588457</max_angle></horizontal></scan>
+        <range><min>0.75</min><max>30</max><resolution>0.01</resolution></range>
+        <noise><type>gaussian</type><mean>0</mean><stddev>0.02</stddev></noise>
+      </ray>
+      <plugin name="ping360_scan" filename="libgazebo_ros_ray_sensor.so">
+        <ros><namespace>/${ns}/ping360</namespace><remapping>~/out:=scan</remapping></ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>${ns}/ping360_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- DVL underneath, beams down (Plankton's 4-beam DVL plugin) -->
+  <!-- mesh scaled to A50 size (Plankton's stock DVL is 24 cm) -->
+  <xacro:dvl_plugin_macro namespace="${ns}" suffix="" parent_link="${ns}/base_link" reference_frame="world"
+      update_rate="7" topic="dvl" noise_sigma="0" noise_amplitude="0" scale="0.28">
+    <origin xyz="0 0 -0.195" rpy="0 ${pi/2} 0"/>
+  </xacro:dvl_plugin_macro>
+  <!-- 250 Hz: ArduSub's simulator interface needs fast IMU and pose -->
+  <xacro:imu_plugin_macro namespace="${ns}" imu_suffix="" parent_link="${ns}/base_link" imu_topic="imu" mass_imu_sensor="0.015"
+      gyroscope_noise_density="0.0003394" gyroscope_random_walk="0.000038785" gyroscope_bias_correlation_time="1000.0" gyroscope_turn_on_bias_sigma="0.0087"
+      accelerometer_noise_density="0.004" accelerometer_random_walk="0.006" accelerometer_bias_correlation_time="300.0" accelerometer_turn_on_bias_sigma="0.02"
+      orientation_noise="0.0" enable_local_ned_frame="false" reference_frame="world" update_rate="250">
+    <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/><origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:imu_plugin_macro>
+  <xacro:default_pressure namespace="${ns}" parent_link="${ns}/base_link"><origin xyz="0 0 -0.08" rpy="0 0 0"/></xacro:default_pressure>
+  <!-- ground truth: what ArduSub's physics link and the tests read; the navigation stack never sees it -->
+  <xacro:pose_3d_macro namespace="${ns}" suffix="default" parent_link="${ns}/base_link" topic="pose_gt" update_rate="250"
+      noise_sigma="0.0" noise_amplitude="0.0" reference_frame="world" publish_ned_odom="false"><origin xyz="0 0 0" rpy="0 0 0"/></xacro:pose_3d_macro>
+
+  <!-- front camera -->
+  <link name="${ns}/camera_link">
+    <inertial><mass value="0.001"/><inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/></inertial>
+  </link>
+  <joint name="${ns}/camera_joint" type="revolute">
+    <origin xyz="0.23 0 -0.067"/><parent link="${ns}/base_link"/><child link="${ns}/camera_link"/>
+    <axis xyz="1 0 0"/><limit lower="0" upper="0" effort="0" velocity="0"/>
+  </joint>
+  <gazebo reference="${ns}/camera_link">
+    <sensor type="camera" name="front">
+      <update_rate>8</update_rate><always_on>1</always_on>
+      <camera><horizontal_fov>1.4</horizontal_fov><image><width>640</width><height>360</height></image><clip><near>0.05</near><far>40</far></clip></camera>
+      <plugin name="front_camera" filename="libgazebo_ros_camera.so"><ros><namespace>/${ns}</namespace></ros><camera_name>camera</camera_name><frame_name>${ns}/camera_link</frame_name></plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- follow camera for demo videos only (film:=true) -->
+  <xacro:arg name="film" default="false"/>
+  <xacro:if value="$(arg film)">
+    <link name="${ns}/chase_link"><inertial><mass value="0.001"/><inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/></inertial></link>
+    <joint name="${ns}/chase_joint" type="revolute">
+      <origin xyz="-1.5 0 0.85" rpy="0 0.45 0"/><parent link="${ns}/base_link"/><child link="${ns}/chase_link"/>
+      <axis xyz="1 0 0"/><limit lower="0" upper="0" effort="0" velocity="0"/>
+    </joint>
+    <gazebo reference="${ns}/chase_link">
+      <sensor type="camera" name="chase">
+        <update_rate>6</update_rate><always_on>1</always_on>
+        <camera><horizontal_fov>1.25</horizontal_fov><image><width>960</width><height>672</height></image><clip><near>0.05</near><far>60</far></clip></camera>
+        <plugin name="chase_camera" filename="libgazebo_ros_camera.so"><ros><namespace>/film</namespace></ros><camera_name>chase</camera_name></plugin>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+  <!-- stereo pair underneath, 12 cm apart -->
+  <xacro:macro name="bottom_camera" params="name y">
+    <link name="${ns}/${name}_camera_link">
+      <inertial><mass value="0.001"/><inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/></inertial>
+      <visual><origin rpy="0 ${-pi/2} 0"/><geometry><cylinder radius="0.022" length="0.02"/></geometry></visual>
+    </link>
+    <joint name="${ns}/${name}_camera_joint" type="revolute">
+      <origin xyz="0.18 ${y} -0.2" rpy="0 ${pi/2} 0"/><parent link="${ns}/base_link"/><child link="${ns}/${name}_camera_link"/>
+      <axis xyz="1 0 0"/><limit lower="0" upper="0" effort="0" velocity="0"/>
+    </joint>
+    <gazebo reference="${ns}/${name}_camera_link">
+      <sensor type="camera" name="${name}">
+        <update_rate>4</update_rate><always_on>1</always_on>
+        <camera><horizontal_fov>1.3962634</horizontal_fov><image><width>640</width><height>480</height></image><clip><near>0.03</near><far>20</far></clip></camera>
+        <plugin name="${name}_camera" filename="libgazebo_ros_camera.so"><ros><namespace>/${ns}</namespace></ros><camera_name>${name}</camera_name><frame_name>${ns}/${name}_camera_link</frame_name></plugin>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+  <xacro:bottom_camera name="down" y="0.06"/>
+  <xacro:bottom_camera name="down_right" y="-0.06"/>
+
+  <!-- four lamps (their brightness effect on the pictures is applied by sim_bridge) -->
+  <xacro:macro name="lamp" params="id x y">
+    <link name="${ns}/lamp_${id}">
+      <inertial><mass value="0.001"/><inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/></inertial>
+      <visual><geometry><cylinder radius="0.022" length="0.04"/></geometry></visual>
+    </link>
+    <joint name="${ns}/lamp_${id}_joint" type="revolute"><origin xyz="${x} ${y} -0.17"/><parent link="${ns}/base_link"/><child link="${ns}/lamp_${id}"/>
+      <axis xyz="1 0 0"/><limit lower="0" upper="0" effort="0" velocity="0"/></joint>
+    <gazebo reference="${ns}/lamp_${id}"><material>Gazebo/White</material></gazebo>
+  </xacro:macro>
+  <xacro:lamp id="0" x="0.2" y="0.17"/><xacro:lamp id="1" x="0.2" y="-0.17"/><xacro:lamp id="2" x="-0.2" y="0.17"/><xacro:lamp id="3" x="-0.2" y="-0.17"/>
+
+  <gazebo>
+    <plugin name="uuv_plugin" filename="libuuv_underwater_object_ros_plugin.so">
+      <fluid_density>1000.0</fluid_density>
+      <flow_velocity_topic>hydrodynamics/current_velocity</flow_velocity_topic>
+      <debug>0</debug>
+      <link name="${ns}/base_link">
+        <neutrally_buoyant>0</neutrally_buoyant>
+        <volume>0.01356</volume>
+        <box><width>0.457</width><length>0.575</length><height>0.254</height></box>
+        <center_of_buoyancy>0 0 0.02</center_of_buoyancy>   <!-- measured from the centre of MASS, not from base_link -->
+        <hydrodynamic_model>
+          <type>fossen</type>
+          <added_mass>
+            6.36 0 0 0 0 0
+            0 7.12 0 0 0 0
+            0 0 18.68 0 0 0
+            0 0 0 0.189 0 0
+            0 0 0 0 0.135 0
+            0 0 0 0 0 0.222
+          </added_mass>
+          <linear_damping>-13.7 0 -33 0 -0.8 0</linear_damping>
+          <quadratic_damping>-141 -217 -190 -1.19 -0.47 -1.5</quadratic_damping>
+        </hydrodynamic_model>
+      </link>
+    </plugin>
+  </gazebo>
+  <xacro:default_joint_state_publisher namespace="${ns}" update_rate="10"/>
+</robot>

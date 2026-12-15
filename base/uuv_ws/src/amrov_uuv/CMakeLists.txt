@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.8)
+project(amrov_uuv)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY urdf worlds launch meshes media DESTINATION share/${PROJECT_NAME})
+ament_package()

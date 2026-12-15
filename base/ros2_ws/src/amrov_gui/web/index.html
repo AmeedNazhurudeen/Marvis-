@@ -1,0 +1,189 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>AMROV Control</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="app.css"></head><body>
+<header>
+  <div class="brand"><b>AMROV</b><small>control</small></div>
+  <div class="chips"><span id="p_link" class="chip">link</span><span id="p_arm" class="chip">–</span><span id="p_mode" class="chip">–</span><span id="p_auto" class="chip">–</span>
+    <span id="p_dvl" class="chip">DVL</span><span id="p_slam" class="chip">SLAM</span><span id="p_leak" class="chip">leak</span><span id="p_bat" class="chip">battery</span><span id="p_rec" class="chip rec" hidden>● REC</span></div>
+  <div id="msg"></div>
+  <span id="clock"></span>
+  <button data-cmd="arm">Arm</button><button data-cmd="disarm">Disarm</button>
+  <button class="stop" data-cmd="stop" title="Stop any mission and hold position (Space)">STOP</button>
+</header>
+<nav id="nav"></nav>
+<main>
+
+<!-- ============ DASHBOARD ============ -->
+<div class="page" id="pg-dashboard">
+  <div class="kpis" id="kpis"></div>
+  <section class="card"><h2>Front camera</h2><div class="slot" data-widget="cam"></div></section>
+  <section class="card fill"><h2>Live 3D map</h2><div class="slot grow" data-widget="map"></div></section>
+  <section class="card"><h2>Sonar</h2><div class="slot" data-widget="sonar"></div></section>
+  <section class="card"><h2>System health</h2><table class="kv health"></table></section>
+  <section class="card"><h2>Current task</h2><div class="taskbox"></div>
+    <div class="row"><button data-cmd="hold">Hold position</button><button data-cmd="return">Return home</button><button data-cmd="resume">Resume</button><button data-cmd="cancel">Cancel</button></div></section>
+  <section class="card"><h2>Events</h2><div class="events"></div></section>
+</div>
+
+<!-- ============ PILOT ============ -->
+<div class="page" id="pg-pilot">
+  <section class="card camside">
+    <div class="slot grow" data-widget="cam"></div>
+    <div class="row"><button id="hudbtn">HUD on</button><button data-snap="front">Snapshot front</button><button data-snap="down">Snapshot down</button><button id="vidbtn">Record video</button>
+      <span class="grow"></span><span class="hint">W/S forward · A/D sideways · Q/E turn · R/F up/down · Space stop · gamepad works too</span></div>
+    <div class="pilotlow">
+      <div class="stickbox"><div class="stick" id="stickL"><i></i></div><small>move: forward / sideways</small></div>
+      <div class="instr"><canvas id="horizon" width="220" height="220"></canvas><small>tilt</small></div>
+      <div class="instr"><canvas id="compass" width="220" height="220"></canvas><small>heading · click to turn there</small></div>
+      <div class="stickbox"><div class="stick" id="stickR"><i></i></div><small>turn / up-down</small></div>
+    </div>
+  </section>
+  <section class="card scroll">
+    <h2>Down camera</h2><img id="downcam" alt="down camera not available">
+    <h2>Flight mode</h2>
+    <div class="seg" id="modes"><button data-mode="manual" data-is="MANUAL">Manual</button><button data-mode="stabilize" data-is="STABILIZE">Stabilise</button><button data-mode="depth_hold" data-is="ALT_HOLD">Depth hold</button><button data-mode="position_hold" data-is="POSHOLD">Position hold</button></div>
+    <label class="slider">Pilot power <input type="range" id="gain" min="10" max="100" step="5"><b></b></label>
+    <h2>Depth and height</h2>
+    <div class="row">Depth <input id="dep" type="number" value="1.5" step="0.1" min="0.2"> m <button id="depgo">Go</button><button data-depth="-0.25">▲ 25 cm</button><button data-depth="0.25">▼ 25 cm</button></div>
+    <div class="row">Above bottom <input id="hab" type="number" value="1.5" step="0.1" min="0.5"> m <button id="habgo">Hold height</button><button id="haboff">Off</button></div>
+    <h2>Heading</h2>
+    <div class="row"><button data-turn="-90">⟲ 90°</button><button data-turn="-15">⟲ 15°</button><button data-turn="15">15° ⟳</button><button data-turn="90">90° ⟳</button></div>
+    <div class="row">Face <input id="hdg" type="number" value="0" min="0" max="359" step="5">° <button id="hdggo">Turn</button></div>
+    <h2>Step moves</h2>
+    <div class="dpad"><span></span><button data-step="1,0">▲ forward</button><span></span><button data-step="0,-1">◀ left</button><label><input id="stepm" type="number" value="1" step="0.5" min="0.5" max="10"> m</label><button data-step="0,1">right ▶</button><span></span><button data-step="-1,0">▼ back</button><span></span></div>
+    <h2>Accessories</h2>
+    <label class="slider" data-aux="lights">Lights <input type="range" id="lights" min="0" max="100" step="5" value="0"><b>0 %</b></label>
+    <label class="slider" data-aux="tilt">Camera tilt <input type="range" id="tilt" min="-45" max="45" step="5" value="0"><b>0°</b></label>
+    <div class="row" data-aux="gripper">Gripper <button data-grip="-1">Hold to close</button><button data-grip="1">Hold to open</button></div>
+    <div class="hint" id="auxnote"></div>
+  </section>
+</div>
+
+<!-- ============ NAVIGATE ============ -->
+<div class="page" id="pg-navigate">
+  <section class="card fill mapside"><div class="slot grow" data-widget="map"></div></section>
+  <section class="card scroll">
+    <h2>A click on the map</h2>
+    <div class="seg" id="clickmode"><button data-click="go">Go there</button><button data-click="way">Add waypoint</button><button data-click="area">Survey area</button><button data-click="measure">Measure</button><button data-click="look">Look only</button></div>
+    <div class="hint" id="clickhint"></div>
+    <h2>Mission <span id="mcount" class="muted"></span></h2>
+    <table class="list" id="waypoints"><thead><tr><th>#</th><th>x (east)</th><th>y (north)</th><th>depth</th><th></th></tr></thead><tbody></tbody></table>
+    <div id="mstats" class="hint"></div>
+    <div class="row"><button class="go" id="mstart">▶ Start mission</button><button id="mfrom">Start from selected</button><label><input type="checkbox" id="mloop"> repeat</label></div>
+    <div class="row"><button id="mhere">Add vehicle position</button><button id="mundo">Remove last</button><button id="mclear">Clear</button></div>
+    <div class="row"><input id="mname" type="text" placeholder="mission name" class="grow"><button id="msave">Save</button></div>
+    <div class="row"><select id="mfiles" class="grow"></select><button id="mload">Load</button></div>
+    <h2>Survey pattern</h2>
+    <div class="row">Line spacing <input id="spacing" type="number" value="1" step="0.25" min="0.3"> m <span class="hint">then click two corners in “Survey area”</span></div>
+    <div class="row">Or from here: <input id="len" type="number" value="3"> × <input id="wid" type="number" value="2"> m <button id="surveygo">Start</button></div>
+    <h2>Automatic</h2>
+    <div class="row"><button data-cmd="scan" title="Stay here, step through the depths and turn once at each">3D scan here</button><button data-cmd="return">Return home</button><button id="sethome">Set home here</button></div>
+    <div class="row"><button data-cmd="hold">Hold position</button><button data-cmd="resume">Resume</button><button data-cmd="cancel">Cancel mission</button></div>
+    <div class="row"><label><input type="checkbox" class="guardbox" checked> Obstacle guard</label></div>
+  </section>
+</div>
+
+<!-- ============ SONAR ============ -->
+<div class="page" id="pg-sonar">
+  <section class="card fill"><div class="slot grow" data-widget="sonar"></div></section>
+  <section class="card scroll">
+    <h2>Scanning</h2>
+    <label><input type="checkbox" id="sauto" checked> Automatic (adapts to what the vehicle is doing)</label>
+    <div class="row">Range <select id="rng"><option>2</option><option>4</option><option>5</option><option selected>10</option><option>20</option><option>30</option><option>50</option></select> m
+      Sector <select id="sec"><option value="360">360°</option><option value="180">180°</option><option value="120">120°</option><option value="60">60°</option></select></div>
+    <div class="row">Detail <select id="step"><option value="1">fine (slow)</option><option value="2" selected>normal</option><option value="4">coarse (fast)</option></select>
+      Centre <select id="ctr"><option value="0">ahead</option><option value="90">left</option><option value="-90">right</option><option value="180">behind</option></select></div>
+    <h2>Picture</h2>
+    <label class="slider">Gain <input type="range" id="sgain" min="50" max="300" step="10"><b></b></label>
+    <div class="row">Colours <select id="spal"><option value="green">green</option><option value="amber">amber</option><option value="ice">ice</option><option value="grey">grey</option></select>
+      <label><input type="checkbox" id="sclick"> click adds a waypoint</label></div>
+    <div class="row"><button id="ssave">Save sonar picture</button><button id="swipe">Clear picture</button></div>
+    <h2>Latest ping: echo strength against distance</h2>
+    <canvas id="ascan" class="chart" width="520" height="180"></canvas>
+    <h2>Nearest echoes</h2>
+    <table class="list" id="contacts"><thead><tr><th>distance</th><th>direction</th></tr></thead><tbody></tbody></table>
+  </section>
+</div>
+
+<!-- ============ PHOTO MAP ============ -->
+<div class="page" id="pg-photomap">
+  <section class="card fill">
+    <div class="row"><button id="pfit">Fit</button><button id="pfollow">Follow vehicle</button>
+      <label><input type="checkbox" id="pwalls" checked> sonar objects</label><label><input type="checkbox" id="ptrail" checked> track</label><label><input type="checkbox" id="pway"> click adds a waypoint</label>
+      <span class="grow"></span><span id="pinfo" class="muted"></span><button data-snap="photomap">Save to Data</button><a class="btn" href="/mosaic.png" download="photomap.png">Download</a></div>
+    <canvas id="plan"></canvas>
+    <div class="hint">Top view, north up. Camera pictures are stitched where the down camera has seen the bottom. Drag to move, wheel to zoom.</div>
+  </section>
+</div>
+
+<!-- ============ SENSORS ============ -->
+<div class="page" id="pg-sensors">
+  <div class="row wide"><b>Last</b> <select id="span"><option value="60">1 minute</option><option value="300" selected>5 minutes</option><option value="900">15 minutes</option></select>
+    <label><input type="checkbox" id="astable"> show as table</label></div>
+  <div class="charts" id="charts"></div>
+  <section class="card wide" id="tablecard" hidden><h2>Readings (newest first)</h2><div class="scrollx"><table class="list" id="readings"></table></div></section>
+  <section class="card"><h2>Thrusters</h2><div id="thr"></div></section>
+  <section class="card"><h2>Position filter (EKF)</h2><table class="kv" id="ekf"></table></section>
+  <section class="card"><h2>Vehicle readings</h2><table class="kv" id="tab"></table></section>
+  <section class="card"><h2>System health</h2><table class="kv health"></table></section>
+</div>
+
+<!-- ============ DATA ============ -->
+<div class="page" id="pg-data">
+  <section class="card scroll">
+    <h2>Record</h2>
+    <div class="row"><button id="logbtn">Start telemetry log</button><button id="vidbtn2">Start camera video</button></div>
+    <div class="hint" id="recinfo"></div>
+    <h2>Save a snapshot</h2>
+    <div class="row"><button data-snap="front">Front camera</button><button data-snap="down">Down camera</button><button data-snap="sonar">Sonar picture</button><button data-snap="photomap">Photo map</button><button data-snap="map3d">3D map data</button></div>
+    <h2>Events this session</h2><div class="events tall"></div>
+  </section>
+  <section class="card fill">
+    <div class="row"><h2 class="grow">Saved files</h2><select id="ffilter"><option value="">all</option><option>log</option><option>video</option><option>picture</option><option>mission</option><option>3D map</option></select><button id="frefresh">Refresh</button></div>
+    <div class="scrollx grow"><table class="list" id="files"><thead><tr><th></th><th>name</th><th>kind</th><th>size</th><th>saved</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="hint" id="fwhere"></div>
+  </section>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div class="page" id="pg-settings">
+  <section class="card"><h2>Automatic driving</h2>
+    <form id="limits">
+      <label>Cruise speed <input name="speed" type="number" step="0.05" min="0.1" max="0.7"><span>of full power</span></label>
+      <label>Deepest allowed <input name="max_depth" type="number" step="0.5" min="1"><span>m</span></label>
+      <label>Route keeps away from map <input name="clearance" type="number" step="0.05" min="0.45" max="1.5"><span>m</span></label>
+      <div class="row"><button class="go">Apply to vehicle</button><button type="button" class="reload">Show current</button></div>
+    </form></section>
+  <section class="card"><h2>Obstacle guard</h2>
+    <label><input type="checkbox" class="guardbox" checked> Guard on</label>
+    <form id="guardform">
+      <label>Never closer than <input name="keep" type="number" step="0.05" min="0.4" max="1.5"><span>m</span></label>
+      <label>Hand driving stops at <input name="stop" type="number" step="0.1" min="0.4" max="2.5"><span>m</span></label>
+      <label>and starts slowing at <input name="slow" type="number" step="0.1" min="0.7" max="5"><span>m</span></label>
+      <div class="row"><button class="go">Apply to vehicle</button><button type="button" class="reload">Show current</button></div>
+    </form></section>
+  <section class="card"><h2>Controls</h2><table class="kv">
+    <tr><td>W / S</td><td>forward / back</td></tr><tr><td>A / D</td><td>left / right</td></tr><tr><td>Q / E</td><td>turn left / right</td></tr><tr><td>R / F</td><td>up / down</td></tr>
+    <tr><td>Space</td><td>STOP and hold position</td></tr><tr><td>1 … 8</td><td>switch page</td></tr><tr><td>Gamepad sticks</td><td>drive, same as the on-screen sticks</td></tr>
+    <tr><td>Gamepad A / B</td><td>hold position / STOP</td></tr><tr><td>Gamepad LB / RB</td><td>less / more pilot power</td></tr></table>
+    <div class="hint">Your own input always overrides automation and pauses the mission. Press Resume to carry on.</div></section>
+  <section class="card"><h2>Safety built in</h2><ul>
+    <li>No drive input for 0.4 s: thrusters go neutral.</li><li>This screen closed for 5 s: the vehicle holds position.</li><li>DVL loses the bottom: depth hold only.</li>
+    <li>Unbelievable position estimate: automation off, manual mode.</li><li>The depth limit never exceeds the housing limit set on the vehicle.</li></ul></section>
+</div>
+</main>
+
+<!-- shared live views: moved into whichever page is open -->
+<div id="stash" hidden>
+  <div id="w-cam"><img id="cam" alt="waiting for the camera"><canvas id="hud"></canvas></div>
+  <div id="w-map">
+    <div class="mapbar"><label>Depth <input id="tdep" type="range" min="0.2" max="3" step="0.1" value="1.5"> <b id="tdepv">1.5 m</b></label>
+      <button id="v3">Tilted</button><button id="vtop">Top</button><button id="vfit">Fit</button><button id="follow">Follow</button><button id="vcol">Colour: depth</button>
+      <button id="vmos" class="on">Photo</button><button id="vecho" class="on">Echoes</button><button id="vtrail" class="on">Track</button><button id="vclear" title="Forget the map and build it again">Clear map</button></div>
+    <div class="mapwrap"><canvas id="map"></canvas><div id="labels"></div></div>
+    <div id="hover"></div>
+  </div>
+  <div id="w-sonar"><canvas id="sonar" width="840" height="840"></canvas><div id="sinfo"></div></div>
+</div>
+<div id="toasts"></div>
+<script src="core.js"></script><script src="map3d.js"></script><script src="views.js"></script><script src="pages.js"></script>
+</body></html>

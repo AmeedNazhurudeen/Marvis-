@@ -1,0 +1,63 @@
+diff --git a/uuv_gazebo_plugins/uuv_gazebo_ros_plugins/src/FinROSPlugin.cpp b/uuv_gazebo_plugins/uuv_gazebo_ros_plugins/src/FinROSPlugin.cpp
+index a63dd3e..c2a485d 100644
+--- a/uuv_gazebo_plugins/uuv_gazebo_ros_plugins/src/FinROSPlugin.cpp
++++ b/uuv_gazebo_plugins/uuv_gazebo_ros_plugins/src/FinROSPlugin.cpp
+@@ -119,7 +119,7 @@ void FinROSPlugin::Load(gazebo::physics::ModelPtr _parent, sdf::ElementPtr _sdf)
+ 
+   myRosNode = gazebo_ros::Node::CreateWithArgs(_sdf->Get<std::string>("name"));// gazebo_ros::Node::Get(_sdf);
+   //Change the buildtopicprefix function ("/") if creating a namespaced node here
+-  RCLCPP_INFO(myRosNode->get_logger(), "[FinROSPlugin] Namespace: " + std::string(myRosNode->get_namespace()));
++  RCLCPP_INFO(myRosNode->get_logger(), "[FinROSPlugin] Namespace: %s", myRosNode->get_namespace());   // Humble: needs a format string
+   //this->rosNode.reset(new ros::NodeHandle(""));
+ 
+   mySubReference = myRosNode->create_subscription<
+diff --git a/uuv_sensor_plugins/uuv_sensor_ros_plugins/include/uuv_sensor_ros_plugins/DVLROSPlugin.h b/uuv_sensor_plugins/uuv_sensor_ros_plugins/include/uuv_sensor_ros_plugins/DVLROSPlugin.h
+index 0a11022..11e1a22 100644
+--- a/uuv_sensor_plugins/uuv_sensor_ros_plugins/include/uuv_sensor_ros_plugins/DVLROSPlugin.h
++++ b/uuv_sensor_plugins/uuv_sensor_ros_plugins/include/uuv_sensor_ros_plugins/DVLROSPlugin.h
+@@ -22,6 +22,7 @@
+ #ifndef __UUV_DVL_ROS_PLUGIN_HH__
+ #define __UUV_DVL_ROS_PLUGIN_HH__
+ 
++#include <tf2_ros/buffer.h>   // Humble
+ #include <gazebo/gazebo.hh>
+ 
+ #include <rclcpp/rclcpp.hpp>
+diff --git a/uuv_sensor_plugins/uuv_sensor_ros_plugins/include/uuv_sensor_ros_plugins/PoseGTROSPlugin.h b/uuv_sensor_plugins/uuv_sensor_ros_plugins/include/uuv_sensor_ros_plugins/PoseGTROSPlugin.h
+index 0e088e2..1ea254a 100644
+--- a/uuv_sensor_plugins/uuv_sensor_ros_plugins/include/uuv_sensor_ros_plugins/PoseGTROSPlugin.h
++++ b/uuv_sensor_plugins/uuv_sensor_ros_plugins/include/uuv_sensor_ros_plugins/PoseGTROSPlugin.h
+@@ -32,6 +32,7 @@
+ #ifndef __UUV_POSE_GT_SENSOR_ROS_PLUGIN_HH__
+ #define __UUV_POSE_GT_SENSOR_ROS_PLUGIN_HH__
+ 
++#include <tf2_ros/buffer.h>   // Humble: no longer pulled in by transform_listener.h
+ #include <gazebo/gazebo.hh>
+ 
+ #include <rclcpp/rclcpp.hpp>
+diff --git a/uuv_sensor_plugins/uuv_sensor_ros_plugins/src/DVLROSPlugin.cpp b/uuv_sensor_plugins/uuv_sensor_ros_plugins/src/DVLROSPlugin.cpp
+index 276de1a..d42f129 100644
+--- a/uuv_sensor_plugins/uuv_sensor_ros_plugins/src/DVLROSPlugin.cpp
++++ b/uuv_sensor_plugins/uuv_sensor_ros_plugins/src/DVLROSPlugin.cpp
+@@ -280,7 +280,8 @@ void DVLROSPlugin::OnBeamCallback(const sensor_msgs::msg::Range::ConstSharedPtr&
+ 
+   // TODO Compute the altitude taking into account the vehicle's orientation
+   this->altitude =
+-    0.25 * (_range0->range + _range1->range + _range2->range + _range3->range);
++    0.25 * (_range0->range + _range1->range + _range2->range + _range3->range)
++    * std::cos(0.52);   // fix: vertical altitude, not the slant length of the 30 deg beams (level vehicle)
+ 
+   this->dvlBeamMsgs[0].range = _range0->range;
+   this->dvlBeamMsgs[1].range = _range1->range;
+diff --git a/uuv_sensor_plugins/uuv_sensor_ros_plugins/urdf/dvl_snippets.xacro b/uuv_sensor_plugins/uuv_sensor_ros_plugins/urdf/dvl_snippets.xacro
+index 8a4c8e7..d7546a0 100644
+--- a/uuv_sensor_plugins/uuv_sensor_ros_plugins/urdf/dvl_snippets.xacro
++++ b/uuv_sensor_plugins/uuv_sensor_ros_plugins/urdf/dvl_snippets.xacro
+@@ -133,6 +133,7 @@
+ 
+         <plugin filename="libgazebo_ros_ray_sensor.so" name="dvl${suffix}_sonar${index}">
+           <ros>
++            <namespace>/${namespace}</namespace>   <!-- fix: publish where the DVL plugin listens -->
+             <remapping>~/out:=${topic}_sonar${index}</remapping>
+           </ros>
+           <!-- <gaussianNoise>0.005</gaussianNoise> -->

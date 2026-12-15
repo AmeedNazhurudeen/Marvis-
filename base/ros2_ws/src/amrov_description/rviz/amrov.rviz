@@ -1,0 +1,35 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+    - Class: rviz_default_plugins/RobotModel
+      Name: RobotModel
+      Enabled: true
+      Description Topic:
+        Value: /robot_description
+    - Class: rviz_default_plugins/TF
+      Name: TF (thruster, sensor and payload-slot frames)
+      Enabled: true
+      Show Names: false
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Plug-in modules
+      Enabled: true
+      Topic:
+        Value: /amrov/module_markers
+        Durability Policy: Transient Local
+  Global Options:
+    Fixed Frame: base_link
+    Frame Rate: 30
+  Name: root
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 1.6
+      Pitch: 0.5
+      Yaw: 0.8
+    Saved: ~

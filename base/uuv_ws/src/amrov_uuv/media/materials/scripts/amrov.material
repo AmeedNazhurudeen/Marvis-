@@ -1,0 +1,32 @@
+material Amrov/Pool
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1 1
+      diffuse 1 1 1 1
+      texture_unit
+      {
+        texture seabed.png
+        scale 0.250 0.250
+      }
+    }
+  }
+}
+material Amrov/Deep
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1 1
+      diffuse 1 1 1 1
+      texture_unit
+      {
+        texture seabed.png
+        scale 0.200 0.200
+      }
+    }
+  }
+}
